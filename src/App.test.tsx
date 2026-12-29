@@ -75,3 +75,35 @@ test('counts what arrives elsewhere as unread, and takes a reaction back', () =>
     state = reduce(state, {type: 'react', id: 'mateo', messageId: 'new', reaction: '❤️'});
     expect(find().messages.at(-1)!.reaction).toBeUndefined();
 });
+
+test('starts a conversation with the people chosen, and finds the one that is already there', () => {
+    render(<App />);
+    fireEvent.click(screen.getByLabelText('New message'));
+    fireEvent.change(screen.getByLabelText('To:'), {target: {value: 'yus'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Yusuf Demir'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Mateo Silva'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Start'}));
+    expect(within(screen.getByRole('main')).getByRole('heading').textContent).toBe('Yusuf Demir, Mateo Silva');
+    send('Hello both');
+    expect(within(screen.getByRole('log')).getByText('Hello both')).toBeTruthy();
+
+    const state = createState();
+    const again = reduce(state, {type: 'create', id: 'new', memberIds: ['grace', 'tunde', 'ines']});
+    expect(again.activeId).toBe('launch');
+    expect(again.conversations).toHaveLength(state.conversations.length);
+});
+
+test('deletes a message, then every conversation, and brings the first ones back', () => {
+    render(<App />);
+    fireEvent.click(within(screen.getByText('You wish!', {selector: '.bubble'}).closest<HTMLElement>('.row')!).getByLabelText('Delete message'));
+    expect(within(screen.getByRole('log')).queryByText('You wish!')).toBeNull();
+    const count = createState().conversations.length;
+    for (let i = 0; i < count; i++) {
+        fireEvent.click(screen.getByLabelText('Conversation information'));
+        fireEvent.click(screen.getByRole('button', {name: 'Delete conversation'}));
+    }
+    expect(screen.getByText('No conversations yet.')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Settings'));
+    fireEvent.click(screen.getByRole('button', {name: 'Bring back the first conversations'}));
+    expect(screen.getByRole('button', {name: /Launch crew/})).toBeTruthy();
+});

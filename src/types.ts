@@ -3,6 +3,7 @@ export interface Person {
     name: string;
     /** Two colours for the picture. */
     colors: [string, string];
+    location: string;
     isActive: boolean;
     /** Minutes since the person was last here. */
     lastActive?: number;
@@ -15,6 +16,8 @@ export interface Message {
     id: string;
     authorId: string;
     text: string;
+    /** A photo, as a data URL. */
+    image?: string;
     time: number;
     /** Only for one's own messages. */
     status?: Status;
@@ -35,5 +38,6 @@ export interface Conversation {
 
 export interface MessengerState {
     conversations: Conversation[];
+    /** Empty when there is nothing to show. */
     activeId: string;
 }

@@ -2,15 +2,18 @@
 
 The classic web Messenger, rebuilt in React 19 and TypeScript.
 
-Years ago I built this interface as [a pen in HTML and CSS](https://codepen.io/dipo1/pen/vqOPpY). This 2026 version brings the idea back as a working application.
+**Try it:** https://dipo1.github.io/react-messenger/
+
+Years ago I built this interface as [a pen in HTML and CSS](https://codepen.io/dipo1/pen/vqOPpY) ([source](https://gist.github.com/dipo1/9eb777ebe56dbfb3f9e6641601584f24)). It was a picture of a messenger: the panels opened, but nothing could be sent. This 2026 version keeps its layout and makes it work.
 
 - Conversations with one person or a group, unread counts, presence, and search through names and messages
 - Messages grouped by author and time, reactions, and sent, delivered and seen
+- New conversations with one person or several, photos, and deleting messages or whole conversations
 - A colour and an emoji for each conversation
 - Everything is still there after a reload
 - One, two or three columns, depending on the screen
 
-There is no server: the people are made up, and timers play their part.
+There is no server: the people are made up, and timers play their part. The pen's buttons for voice messages, GIFs and other files are left out, and calls are switched off, because nobody is there to take them. [media-streaming-js](https://github.com/dipo1/media-streaming-js) has the calls.
 
 ## Run
 

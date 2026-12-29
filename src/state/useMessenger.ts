@@ -46,8 +46,8 @@ export function useMessenger() {
         timers.current.add(timer);
     }, []);
 
-    const send = useCallback((id: string, memberIds: string[], text: string) => {
-        dispatch({type: 'send', id, message: {id: crypto.randomUUID(), authorId: ME, text, time: Date.now(), status: 'sent'}});
+    const send = useCallback((id: string, memberIds: string[], text: string, image?: string) => {
+        dispatch({type: 'send', id, message: {id: crypto.randomUUID(), authorId: ME, text, time: Date.now(), status: 'sent', ...(image && {image})}});
         const count = replyCounts.current.get(id) ?? 0;
         replyCounts.current.set(id, count + 1);
         const author = people[memberIds[count % memberIds.length]!]!;

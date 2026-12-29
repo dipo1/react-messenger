@@ -1,6 +1,9 @@
 import type {Conversation, Message} from '../types';
 import {ME} from './people';
 
+/** How a conversation begins. */
+export const BLANK = {unread: 0, color: '#0099ff', emoji: '👍', isMuted: false, typingId: null};
+
 const MINUTE = 60_000;
 
 /** Each line is an author, a text, and how many minutes ago it was. */
@@ -17,10 +20,9 @@ function write(conversationId: string, lines: [authorId: string, text: string, m
 }
 
 export function createConversations(): Conversation[] {
-    const base = {unread: 0, color: '#0084ff', emoji: '👍', isMuted: false, typingId: null};
     return [
         {
-            ...base,
+            ...BLANK,
             id: 'amara',
             memberIds: ['amara'],
             messages: write('amara', [
@@ -34,7 +36,7 @@ export function createConversations(): Conversation[] {
             ])
         },
         {
-            ...base,
+            ...BLANK,
             id: 'launch',
             memberIds: ['tunde', 'ines', 'grace'],
             title: 'Launch crew 🚀',
@@ -49,7 +51,7 @@ export function createConversations(): Conversation[] {
             ])
         },
         {
-            ...base,
+            ...BLANK,
             id: 'tunde',
             memberIds: ['tunde'],
             color: '#13cf13',
@@ -59,8 +61,8 @@ export function createConversations(): Conversation[] {
                 ['tunde', 'That was it. You are a legend', 201]
             ])
         },
-        {...base, id: 'mateo', memberIds: ['mateo'], color: '#ff7e29', emoji: '⚽', messages: write('mateo', [['mateo', 'Five a side on Thursday?', 1700], [ME, 'Count me in', 1695]])},
-        {...base, id: 'ines', memberIds: ['ines'], unread: 1, messages: write('ines', [[ME, 'Which paper did you choose?', 3100], ['ines', 'The matte one, 170 grams', 3040]])},
-        {...base, id: 'yusuf', memberIds: ['yusuf'], messages: write('yusuf', [['yusuf', 'Invoice received, thank you', 9000]])}
+        {...BLANK, id: 'mateo', memberIds: ['mateo'], color: '#ff7e29', emoji: '⚽', messages: write('mateo', [['mateo', 'Five a side on Thursday?', 1700], [ME, 'Count me in', 1695]])},
+        {...BLANK, id: 'ines', memberIds: ['ines'], unread: 1, messages: write('ines', [[ME, 'Which paper did you choose?', 3100], ['ines', 'The matte one, 170 grams', 3040]])},
+        {...BLANK, id: 'yusuf', memberIds: ['yusuf'], messages: write('yusuf', [['yusuf', 'Invoice received, thank you', 9000]])}
     ];
 }

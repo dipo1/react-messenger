@@ -4,7 +4,8 @@
     --line: #dddfe2;
     --hover: #f2f3f5;
     --bubble: #f1f0f0;
-    font: 14px/1.35 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif;
+    --link: #385898;
+    font: 14px/1.35 system-ui, sans-serif;
     color: var(--text);
     background: #fff;
 }
@@ -57,13 +58,13 @@ button {
 
 .messenger {
     display: grid;
-    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
     height: 100vh;
     height: 100dvh;
 }
 
 .messenger.with-info {
-    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) minmax(240px, 300px);
+    grid-template-columns: minmax(260px, 350px) minmax(0, 1fr) minmax(240px, 300px);
 }
 
 .conversations {
@@ -74,14 +75,45 @@ button {
 }
 
 .conversations header {
-    display: grid;
-    place-items: center;
-    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 57px;
+    padding: 0 6px;
     border-bottom: 1px solid var(--line);
 }
 
 .conversations h1 {
-    font-size: 17px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.conversations header button,
+.recipients > button[aria-label="Close"] {
+    display: grid;
+    padding: 6px;
+    border-radius: 6px;
+    color: var(--link);
+}
+
+.conversations header button:hover {
+    background: var(--hover);
+}
+
+.settings {
+    position: relative;
+}
+
+.conversations header .reset {
+    position: absolute;
+    z-index: 2;
+    top: 100%;
+    left: 0;
+    width: max-content;
+    padding: 12px 16px;
+    color: var(--text);
+    background: #fff;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
 }
 
 .search {
@@ -89,8 +121,8 @@ button {
     align-items: center;
     gap: 8px;
     margin: 12px;
-    padding: 0 10px;
-    border-radius: 5px;
+    padding: 0 12px;
+    border-radius: 8px;
     color: var(--muted);
     background: var(--hover);
 }
@@ -125,7 +157,7 @@ button {
     align-items: center;
     gap: 12px;
     width: 100%;
-    padding: 9px 12px;
+    padding: 12px;
     text-align: left;
 }
 
@@ -171,6 +203,10 @@ button {
     font-size: 12px;
 }
 
+.unread time {
+    color: #0070d9;
+}
+
 .unread strong,
 .unread .snippet {
     font-weight: 700;
@@ -178,14 +214,9 @@ button {
 }
 
 .count {
-    min-width: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
-    font-size: 12px;
-    line-height: 18px;
-    text-align: center;
-    color: #fff;
-    background: #0070d9;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
 }
 
 .avatar {
@@ -194,30 +225,27 @@ button {
     display: inline-block;
 }
 
+.pictures {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 50%;
+}
+
 .picture {
     display: grid;
     place-items: center;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
     line-height: 1;
     color: #fff;
 }
 
-.group .picture {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 70%;
-    height: 70%;
+.group .pictures {
+    grid-template-columns: 1fr 1fr;
 }
 
-.group .picture:nth-child(2) {
-    top: auto;
-    right: auto;
-    bottom: 0;
-    left: 0;
-    box-shadow: 0 0 0 2px #fff;
+.of-3 .picture:first-child {
+    grid-row: span 2;
 }
 
 .presence {
@@ -238,11 +266,14 @@ button {
     min-height: 0;
 }
 
-.chat header {
+.chat header,
+.recipients {
+    position: relative;
     display: flex;
+    flex: none;
     align-items: center;
     gap: 10px;
-    height: 58px;
+    height: 57px;
     padding: 0 12px;
     border-bottom: 1px solid var(--line);
 }
@@ -253,10 +284,15 @@ button {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    color: var(--accent);
+    color: var(--link);
 }
 
-.chat header button:hover {
+.chat header button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.chat header button:not(:disabled):hover {
     background: var(--hover);
 }
 
@@ -264,14 +300,101 @@ button {
     display: none;
 }
 
+.chat header .avatar {
+    display: none;
+}
+
+.chat header .actions {
+    position: absolute;
+    right: 8px;
+    display: flex;
+}
+
 .who {
     flex: 1;
     min-width: 0;
+    padding: 0 120px;
+    text-align: center;
+}
+
+.recipients label {
+    color: var(--muted);
+}
+
+.recipients input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    outline: 0;
+    background: none;
+}
+
+.recipients .chosen,
+.recipients .start {
+    flex: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #e1edff;
+}
+
+.recipients .start {
+    font-weight: 600;
+    color: #fff;
+    background: var(--link);
+}
+
+.recipients ul {
+    position: absolute;
+    z-index: 3;
+    top: 100%;
+    left: 36px;
+    width: min(320px, calc(100% - 48px));
+    max-height: 60vh;
+    overflow-y: auto;
+    background: #fff;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
+}
+
+.recipients li button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+}
+
+.recipients li button:hover {
+    background: var(--hover);
+}
+
+.introduction {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: -12px -12px 12px;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.introduction strong {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--link);
+}
+
+.introduction p {
+    font-size: 13px;
+}
+
+.introduction .place {
+    color: var(--muted);
 }
 
 .who h2 {
     overflow: hidden;
-    font-size: 15px;
+    font-size: 16px;
+    font-weight: 400;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -366,6 +489,43 @@ button {
     background: none;
 }
 
+.row .bubble.photo {
+    padding: 0;
+    background: none;
+}
+
+.photo img {
+    display: block;
+    max-width: 100%;
+    max-height: 320px;
+    border-radius: 18px;
+}
+
+.tooltip {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% + 6px);
+    left: 0;
+    width: max-content;
+    padding: 6px 8px;
+    border-radius: 2px;
+    font-size: 13px;
+    line-height: 1.2;
+    color: #fff;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.own .tooltip {
+    right: 0;
+    left: auto;
+}
+
+.bubble:hover .tooltip {
+    opacity: 1;
+}
+
 .reaction {
     position: absolute;
     right: 4px;
@@ -380,6 +540,7 @@ button {
 
 .react {
     position: relative;
+    display: flex;
     align-self: center;
 }
 
@@ -458,7 +619,7 @@ button {
     display: flex;
     justify-content: flex-end;
     min-height: 16px;
-    margin-top: -6px;
+    margin: -6px 36px 0 0;
     font-size: 11px;
     color: var(--muted);
 }
@@ -491,6 +652,7 @@ button {
 }
 
 .emoji-button > button,
+.photo-button,
 .send {
     display: grid;
     place-items: center;
@@ -499,10 +661,31 @@ button {
     border-radius: 50%;
     font-size: 24px;
     line-height: 1;
-    color: var(--accent);
+    color: #767676;
+}
+
+.send {
+    width: auto;
+    min-width: 40px;
+    border-radius: 6px;
+}
+
+.send span {
+    padding: 4px 6px;
+    border: 2px solid var(--link);
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--link);
+}
+
+.composer p {
+    align-self: center;
+    color: #c0271a;
 }
 
 .emoji-button > button:hover,
+.photo-button:hover,
 .send:hover {
     background: var(--hover);
 }
@@ -551,6 +734,30 @@ button {
 .info h3 {
     margin-bottom: 12px;
     font-size: 13px;
+}
+
+.info h3 button {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+}
+
+.info h3 svg {
+    transition: transform .25s;
+}
+
+.info h3 [aria-expanded="true"] svg {
+    transform: rotate(-90deg);
+}
+
+.info .delete {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 6px 0;
+    color: var(--link);
 }
 
 .info fieldset {
@@ -634,6 +841,16 @@ button {
 
     .chat header .back {
         display: grid;
+        flex: none;
+    }
+
+    .chat header .avatar {
+        display: inline-block;
+    }
+
+    .who {
+        padding: 0 108px 0 0;
+        text-align: left;
     }
 
     .react > button {
@@ -644,5 +861,9 @@ button {
 @media (prefers-reduced-motion: reduce) {
     .typing i {
         animation: none;
+    }
+
+    .info h3 svg {
+        transition: none;
     }
 }

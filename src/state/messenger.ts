@@ -1,9 +1,13 @@
-import {createConversations} from '../data/conversations';
+import {BLANK, createConversations} from '../data/conversations';
 import {ME, people} from '../data/people';
 import type {Conversation, Message, MessengerState, Status} from '../types';
 
 export type Action =
     | {type: 'open'; id: string}
+    | {type: 'create'; id: string; memberIds: string[]}
+    | {type: 'delete'; id: string}
+    | {type: 'reset'}
+    | {type: 'delete-message'; id: string; messageId: string}
     | {type: 'send'; id: string; message: Message}
     | {type: 'receive'; id: string; message: Message}
     | {type: 'typing'; id: string; authorId: string | null}
@@ -27,6 +31,21 @@ export function reduce(state: MessengerState, action: Action): MessengerState {
     switch (action.type) {
         case 'open':
             return {...change(state, action.id, () => ({unread: 0})), activeId: action.id};
+        case 'create': {
+            const existing = state.conversations.find(({memberIds}) => memberIds.length === action.memberIds.length && memberIds.every((id) => action.memberIds.includes(id)));
+            if (existing) {
+                return reduce(state, {type: 'open', id: existing.id});
+            }
+            return {conversations: [...state.conversations, {...BLANK, id: action.id, memberIds: action.memberIds, messages: []}], activeId: action.id};
+        }
+        case 'delete': {
+            const conversations = state.conversations.filter(({id}) => id !== action.id);
+            return {conversations, activeId: state.activeId === action.id ? sortConversations(conversations)[0]?.id ?? '' : state.activeId};
+        }
+        case 'reset':
+            return createState();
+        case 'delete-message':
+            return change(state, action.id, ({messages}) => ({messages: messages.filter(({id}) => id !== action.messageId)}));
         case 'send':
             return change(state, action.id, ({messages}) => ({messages: [...messages, action.message]}));
         case 'receive':
@@ -57,8 +76,8 @@ export function getTitle(conversation: Conversation): string {
 
 /** Empty conversations first, then newest messages. */
 export function sortConversations(conversations: Conversation[]): Conversation[] {
-    const timeOf = (conversation: Conversation) => conversation.messages.at(-1)?.time ?? 0;
-    return conversations.toSorted((first, second) => timeOf(second) - timeOf(first));
+    const timeOf = (conversation: Conversation) => conversation.messages.at(-1)?.time ?? Infinity;
+    return conversations.toSorted((first, second) => timeOf(second) === timeOf(first) ? 0 : timeOf(second) - timeOf(first));
 }
 
 export function searchConversations(conversations: Conversation[], term: string): Conversation[] {
@@ -70,6 +89,6 @@ export function searchConversations(conversations: Conversation[], term: string)
 }
 
 /** So that `ines` finds Inès. */
-function normalize(text: string): string {
+export function normalize(text: string): string {
     return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 }
